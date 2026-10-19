@@ -1,0 +1,119 @@
+"""Member 3: order validation, execution and lifecycle.
+
+User stories US07-US09, US19-US21, US31-US33 and US43-US45.
+"""
+from copy import deepcopy
+
+from .accounts import find_account, release_cash, reserve_cash
+from .market import classify_market_session, get_quote, validate_symbol
+from .models import (
+    BUY, CANCELLED, EXECUTED, EXPIRED, FEE_BPS, LIMIT, MARKET, MAX_PRICE,
+    MAX_QUANTITY, MIN_FEE, ORDER_TYPES, PENDING, SIDES, STATUSES, Order,
+    TradingError, Transaction, is_int, require_positive, split_time,
+)
+from .portfolio import apply_buy_fill, apply_sell_fill, release_shares, reserve_shares
+
+
+def validate_order(side, order_type, quantity, limit_price=None):
+    """US07: check the inputs of a buy or sell order."""
+    raise NotImplementedError("US07")
+
+
+def calculate_order_value(quantity, price, side):
+    """US08: gross value, fee and net total (cost of a buy, proceeds of a sale)."""
+    raise NotImplementedError("US08")
+
+
+def check_order_eligibility(state, username, symbol, side, order_type, quantity,
+                            limit_price=None):
+    """US09: confirm account, market and assets allow the order; return its value."""
+    raise NotImplementedError("US09")
+
+
+def _new_order(state, username, symbol, side, order_type, quantity,
+               limit_price=None, expires_at=None):
+    order = Order(state.next_order_id, username, symbol, side, order_type, quantity,
+                  limit_price, created_at=state.now, expires_at=expires_at)
+    state.orders[order.order_id] = order
+    state.next_order_id += 1
+    return order
+
+
+def _reserve(state, order, total):
+    """Hold the cash or shares that a pending order will need."""
+    if order.side == BUY:
+        reserve_cash(state, order.username, total)
+        order.reserved_cash = total
+    else:
+        reserve_shares(state.position(order.username, order.symbol), order.quantity)
+
+
+def _release(state, order):
+    """Return whatever a pending order was holding."""
+    if order.side == BUY:
+        release_cash(state, order.username, order.reserved_cash)
+        order.reserved_cash = 0
+    else:
+        release_shares(state.position(order.username, order.symbol), order.quantity)
+
+
+def _pending_order(state, order_id):
+    order = state.orders.get(order_id)
+    if order is None:
+        raise TradingError("UNKNOWN_ORDER")
+    if order.status != PENDING:
+        raise TradingError("ORDER_NOT_PENDING")
+    return order
+
+
+def _owned_pending_order(state, username, order_id):
+    order = state.orders.get(order_id)
+    if order is not None and order.username != find_account(state, username).username:
+        raise TradingError("NOT_ORDER_OWNER")
+    return _pending_order(state, order_id)
+
+
+def place_market_order(state, username, symbol, side, quantity):
+    """US19: check and immediately execute an order at the current quote."""
+    raise NotImplementedError("US19")
+
+
+def place_limit_order(state, username, symbol, side, quantity, limit_price,
+                      expires_at=None):
+    """US20: record a pending limit order and reserve what it needs."""
+    raise NotImplementedError("US20")
+
+
+def execute_order(state, order_id, price):
+    """US21: fill a pending order completely; change everything or nothing."""
+    raise NotImplementedError("US21")
+
+
+def evaluate_limit_order(order, market_price):
+    """US31: buy at or below the limit, sell at or above it."""
+    raise NotImplementedError("US31")
+
+
+def cancel_order(state, username, order_id):
+    """US32: cancel the user's pending order and release its reservation."""
+    raise NotImplementedError("US32")
+
+
+def process_pending_orders(state):
+    """US33: expire overdue orders, then fill those the market now satisfies."""
+    raise NotImplementedError("US33")
+
+
+def expire_order(state, order_id, now):
+    """US43: expire a pending order whose expiry time has arrived."""
+    raise NotImplementedError("US43")
+
+
+def amend_limit_order(state, username, order_id, quantity=None, limit_price=None):
+    """US44: change a pending order; on failure keep the order and its holds."""
+    raise NotImplementedError("US44")
+
+
+def filter_orders(orders, status=None, order_type=None, start=None, end=None):
+    """US45: select orders by status, type and creation time."""
+    raise NotImplementedError("US45")

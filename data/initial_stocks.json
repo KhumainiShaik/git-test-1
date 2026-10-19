@@ -1,0 +1,7 @@
+[
+  {"symbol": "ACME", "price": 12500},
+  {"symbol": "BOLT", "price": 4250},
+  {"symbol": "CRUX", "price": 860},
+  {"symbol": "DYNE", "price": 30500},
+  {"symbol": "EMBR", "price": 1999, "active": false}
+]

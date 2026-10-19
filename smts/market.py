@@ -1,0 +1,89 @@
+"""Member 2: quotes, watchlists, price history and analysis.
+
+User stories US04-US06, US16-US18, US28-US30 and US40-US42.
+"""
+import re
+
+from .accounts import find_account
+from .models import (
+    CLOSE_MINUTE, MAX_PRICE, MAX_QUOTE_AGE, MINUTES_PER_DAY, OPEN_MINUTE,
+    WATCHLIST_LIMIT, TradingError, is_int, require_positive,
+)
+
+SYMBOL_PATTERN = re.compile(r"[A-Z]{1,5}")
+ALERT_CONDITIONS = ("ABOVE", "BELOW", "CROSSES_ABOVE", "CROSSES_BELOW")
+SORT_KEYS = {
+    "symbol": lambda quote: quote.symbol,
+    "price": lambda quote: (quote.price, quote.symbol),
+}
+
+
+def normalise_symbol(symbol):
+    """Trim and upper-case a symbol, then check its 1-5 letter format."""
+    if not isinstance(symbol, str):
+        raise TradingError("INVALID_SYMBOL")
+    cleaned = symbol.strip().upper()
+    if not SYMBOL_PATTERN.fullmatch(cleaned):
+        raise TradingError("INVALID_SYMBOL")
+    return cleaned
+
+
+def validate_symbol(state, symbol):
+    """US04: return the catalogue form of a well-formed, listed symbol."""
+    raise NotImplementedError("US04")
+
+
+def validate_quote(quote, now):
+    """US05: reject a quote with an impossible symbol, price, status or time."""
+    raise NotImplementedError("US05")
+
+
+def get_quote(state, symbol):
+    """US06: return a tradable quote for a listed, active and recent stock."""
+    raise NotImplementedError("US06")
+
+
+def add_watchlist_symbol(state, username, symbol):
+    """US16: add a listed stock to the user's watchlist once."""
+    raise NotImplementedError("US16")
+
+
+def remove_watchlist_symbol(state, username, symbol):
+    """US17: remove a stock that is on the user's watchlist."""
+    raise NotImplementedError("US17")
+
+
+def filter_quotes(quotes, min_price=None, max_price=None, active_only=True,
+                  sort_by="symbol", descending=False):
+    """US18: select quotes by price range and availability, then sort them."""
+    raise NotImplementedError("US18")
+
+
+def classify_market_session(weekday, minute):
+    """US28: name the simulated session for a weekday (Monday=0) and minute."""
+    raise NotImplementedError("US28")
+
+
+def validate_price_history(history):
+    """US29: require strictly increasing (time, price) pairs; return the count."""
+    raise NotImplementedError("US29")
+
+
+def apply_price_tick(state, symbol, price, timestamp):
+    """US30: record a newer price for an active stock."""
+    raise NotImplementedError("US30")
+
+
+def calculate_price_change(old_price, new_price):
+    """US40: change in basis points (100 = 1 %), truncated toward zero."""
+    raise NotImplementedError("US40")
+
+
+def calculate_sma(prices, window):
+    """US41: mean of the last ``window`` prices, rounded half up to a penny."""
+    raise NotImplementedError("US41")
+
+
+def evaluate_price_alert(condition, threshold, current_price, previous_price=None):
+    """US42: decide whether an alert fires. Crossing alerts need a previous price."""
+    raise NotImplementedError("US42")

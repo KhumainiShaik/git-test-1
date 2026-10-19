@@ -1,0 +1,88 @@
+"""Member 1: registration, authentication and virtual cash.
+
+User stories US01-US03, US13-US15 and US37-US39.
+"""
+import hashlib
+import hmac
+import re
+import secrets
+
+from .models import (
+    MAX_DEPOSIT, PENDING, Account, TradingError, Transaction, require_positive,
+)
+
+USERNAME_PATTERN = re.compile(r"[A-Za-z0-9_]{3,20}")
+HASH_ROUNDS = 20_000  # PBKDF2 rounds; sized for a classroom simulator
+
+
+def _hash_password(password, salt):
+    return hashlib.pbkdf2_hmac(
+        "sha256", password.encode("utf-8"), bytes.fromhex(salt), HASH_ROUNDS).hex()
+
+
+def _is_strong(password):
+    """8-64 characters containing at least one letter and one digit."""
+    if not isinstance(password, str) or not 8 <= len(password) <= 64:
+        return False
+    return any(c.isalpha() for c in password) and any(c.isdigit() for c in password)
+
+
+def find_account(state, username):
+    """Look up an account by name, ignoring case."""
+    key = username.lower() if isinstance(username, str) else None
+    account = state.accounts.get(key)
+    if account is None:
+        raise TradingError("UNKNOWN_ACCOUNT")
+    return account
+
+
+def _active_account(state, username):
+    account = find_account(state, username)
+    if not account.active:
+        raise TradingError("ACCOUNT_INACTIVE")
+    return account
+
+
+def register_account(state, username, password):
+    """US01: create an account with a unique username and a strong password."""
+    raise NotImplementedError("US01")
+
+
+def authenticate_user(state, username, password):
+    """US02: return the account for valid credentials of an active user."""
+    raise NotImplementedError("US02")
+
+
+def deposit_cash(state, username, amount):
+    """US03: add virtual cash and return the new balance."""
+    raise NotImplementedError("US03")
+
+
+def withdraw_cash(state, username, amount):
+    """US13: remove unreserved cash and return the new balance."""
+    raise NotImplementedError("US13")
+
+
+def reserve_cash(state, username, amount):
+    """US14: hold cash for a pending buy order and return what stays available."""
+    raise NotImplementedError("US14")
+
+
+def release_cash(state, username, amount):
+    """US15: free previously reserved cash and return what is now available."""
+    raise NotImplementedError("US15")
+
+
+def change_password(state, username, old_password, new_password):
+    """US37: replace the password after checking the existing one."""
+    raise NotImplementedError("US37")
+
+
+def close_account(state, username, password):
+    """US38: deactivate an account that owns nothing and has no pending orders."""
+    raise NotImplementedError("US38")
+
+
+def reconcile_cash(state, username):
+    """US39: make reserved cash agree with the pending buy orders."""
+    raise NotImplementedError("US39")

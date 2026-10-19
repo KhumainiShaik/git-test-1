@@ -1,0 +1,73 @@
+"""Member 4: holdings, valuation and reporting.
+
+User stories US10-US12, US22-US24, US34-US36 and US46-US48.
+All functions work on plain values or a single ``Position``.
+"""
+from .models import (
+    TRANSACTION_KINDS, TradingError, is_int, require_non_negative, require_positive,
+)
+
+
+def validate_position(position):
+    """US10: check that a holding, its reservation and its cost agree."""
+    raise NotImplementedError("US10")
+
+
+def reserve_shares(position, quantity):
+    """US11: hold free shares for a sell order; return how many stay free."""
+    raise NotImplementedError("US11")
+
+
+def release_shares(position, quantity):
+    """US12: free held shares; return how many are now free."""
+    raise NotImplementedError("US12")
+
+
+def apply_buy_fill(position, quantity, price, fee):
+    """US22: add bought shares and capitalise the fee into the cost basis."""
+    raise NotImplementedError("US22")
+
+
+def apply_sell_fill(position, quantity, price, fee):
+    """US23: remove sold shares at proportional cost; return the realised result."""
+    raise NotImplementedError("US23")
+
+
+def calculate_realized_pnl(quantity, price, fee, cost_released):
+    """US24: sale value less the fee and the cost of the shares sold."""
+    raise NotImplementedError("US24")
+
+
+def calculate_market_value(quantity, price):
+    """US34: value of a holding at the current price."""
+    raise NotImplementedError("US34")
+
+
+def calculate_unrealized_pnl(position, price):
+    """US35: market value less the remaining cost basis."""
+    raise NotImplementedError("US35")
+
+
+def calculate_portfolio_value(cash, positions, quotes):
+    """US36: cash (reserved included once) plus the value of all holdings."""
+    raise NotImplementedError("US36")
+
+
+def calculate_return(start_value, end_value, net_cash_flow):
+    """US46: period return in basis points, adjusted for deposits and withdrawals.
+
+    Gain is end - start - net flow. The invested base is the starting value plus
+    any positive net flow. The result is truncated toward zero.
+    """
+    raise NotImplementedError("US46")
+
+
+def calculate_asset_allocation(cash, holdings):
+    """US47: share of equity per stock and in cash, in basis points rounded down."""
+    raise NotImplementedError("US47")
+
+
+def generate_transaction_report(transactions, username, kind=None, symbol=None,
+                                start=None, end=None):
+    """US48: one user's transactions matching the filters, with totals."""
+    raise NotImplementedError("US48")
