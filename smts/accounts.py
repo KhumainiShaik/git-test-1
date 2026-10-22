@@ -45,7 +45,17 @@ def _active_account(state, username):
 
 def register_account(state, username, password):
     """US01: create an account with a unique username and a strong password."""
-    raise NotImplementedError("US01")
+    if not isinstance(username, str) or not USERNAME_PATTERN.fullmatch(username):
+        raise TradingError("INVALID_USERNAME")
+    key = username.lower()
+    if key in state.accounts:
+        raise TradingError("USERNAME_TAKEN")
+    if not _is_strong(password):
+        raise TradingError("WEAK_PASSWORD")
+    salt = secrets.token_hex(16)
+    account = Account(key, salt, _hash_password(password, salt))
+    state.accounts[key] = account
+    return account
 
 
 def authenticate_user(state, username, password):
