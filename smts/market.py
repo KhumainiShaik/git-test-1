@@ -30,7 +30,10 @@ def normalise_symbol(symbol):
 
 def validate_symbol(state, symbol):
     """US04: return the catalogue form of a well-formed, listed symbol."""
-    raise NotImplementedError("US04")
+    cleaned = normalise_symbol(symbol)
+    if cleaned not in state.quotes:
+        raise TradingError("UNKNOWN_SYMBOL")
+    return cleaned
 
 
 def validate_quote(quote, now):
