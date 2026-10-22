@@ -10,7 +10,13 @@ from .models import (
 
 def validate_position(position):
     """US10: check that a holding, its reservation and its cost agree."""
-    raise NotImplementedError("US10")
+    require_non_negative(position.quantity, "INVALID_QUANTITY")
+    if not is_int(position.reserved) or not 0 <= position.reserved <= position.quantity:
+        raise TradingError("INVALID_RESERVATION")
+    require_non_negative(position.cost_basis, "INVALID_COST_BASIS")
+    if position.quantity == 0 and position.cost_basis != 0:
+        raise TradingError("INVALID_COST_BASIS")
+    return position
 
 
 def reserve_shares(position, quantity):
