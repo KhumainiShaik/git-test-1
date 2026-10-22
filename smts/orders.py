@@ -16,7 +16,17 @@ from .portfolio import apply_buy_fill, apply_sell_fill, release_shares, reserve_
 
 def validate_order(side, order_type, quantity, limit_price=None):
     """US07: check the inputs of a buy or sell order."""
-    raise NotImplementedError("US07")
+    if side not in SIDES:
+        raise TradingError("INVALID_SIDE")
+    if order_type not in ORDER_TYPES:
+        raise TradingError("INVALID_ORDER_TYPE")
+    require_positive(quantity, "INVALID_QUANTITY", MAX_QUANTITY)
+    if order_type == MARKET:
+        if limit_price is not None:
+            raise TradingError("UNEXPECTED_LIMIT_PRICE")
+    else:
+        require_positive(limit_price, "INVALID_PRICE", MAX_PRICE)
+    return True
 
 
 def calculate_order_value(quantity, price, side):
