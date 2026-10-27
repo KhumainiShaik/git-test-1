@@ -21,7 +21,12 @@ def validate_position(position):
 
 def reserve_shares(position, quantity):
     """US11: hold free shares for a sell order; return how many stay free."""
-    raise NotImplementedError("US11")
+    validate_position(position)
+    require_positive(quantity, "INVALID_QUANTITY")
+    if quantity > position.available:
+        raise TradingError("INSUFFICIENT_SHARES")
+    position.reserved += quantity
+    return position.available
 
 
 def release_shares(position, quantity):
