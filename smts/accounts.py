@@ -60,7 +60,16 @@ def register_account(state, username, password):
 
 def authenticate_user(state, username, password):
     """US02: return the account for valid credentials of an active user."""
-    raise NotImplementedError("US02")
+    key = username.lower() if isinstance(username, str) else None
+    account = state.accounts.get(key)
+    if account is None or not isinstance(password, str):
+        raise TradingError("INVALID_CREDENTIALS")
+    attempt = _hash_password(password, account.salt)
+    if not hmac.compare_digest(account.password_hash, attempt):
+        raise TradingError("INVALID_CREDENTIALS")
+    if not account.active:
+        raise TradingError("ACCOUNT_INACTIVE")
+    return account
 
 
 def deposit_cash(state, username, amount):
