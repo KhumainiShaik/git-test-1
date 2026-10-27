@@ -38,7 +38,15 @@ def validate_symbol(state, symbol):
 
 def validate_quote(quote, now):
     """US05: reject a quote with an impossible symbol, price, status or time."""
-    raise NotImplementedError("US05")
+    normalise_symbol(quote.symbol)
+    require_positive(quote.price, "INVALID_PRICE", MAX_PRICE)
+    if not isinstance(quote.active, bool):
+        raise TradingError("INVALID_STATUS")
+    if not is_int(quote.updated_at) or quote.updated_at < 0:
+        raise TradingError("INVALID_TIMESTAMP")
+    if quote.updated_at > now:
+        raise TradingError("FUTURE_QUOTE")
+    return quote
 
 
 def get_quote(state, symbol):
