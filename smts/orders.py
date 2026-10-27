@@ -31,7 +31,15 @@ def validate_order(side, order_type, quantity, limit_price=None):
 
 def calculate_order_value(quantity, price, side):
     """US08: gross value, fee and net total (cost of a buy, proceeds of a sale)."""
-    raise NotImplementedError("US08")
+    require_positive(quantity, "INVALID_QUANTITY", MAX_QUANTITY)
+    require_positive(price, "INVALID_PRICE", MAX_PRICE)
+    if side not in SIDES:
+        raise TradingError("INVALID_SIDE")
+    gross = quantity * price
+    fee = (gross * FEE_BPS + 9_999) // 10_000
+    fee = min(gross, max(MIN_FEE, fee))
+    total = gross + fee if side == BUY else gross - fee
+    return {"gross": gross, "fee": fee, "total": total}
 
 
 def check_order_eligibility(state, username, symbol, side, order_type, quantity,
