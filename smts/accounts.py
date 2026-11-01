@@ -74,7 +74,14 @@ def authenticate_user(state, username, password):
 
 def deposit_cash(state, username, amount):
     """US03: add virtual cash and return the new balance."""
-    raise NotImplementedError("US03")
+    account = _active_account(state, username)
+    require_positive(amount, "INVALID_AMOUNT")
+    if amount > MAX_DEPOSIT:
+        raise TradingError("LIMIT_EXCEEDED")
+    account.cash += amount
+    state.transactions.append(
+        Transaction(account.username, "DEPOSIT", amount, state.now))
+    return account.cash
 
 
 def withdraw_cash(state, username, amount):
