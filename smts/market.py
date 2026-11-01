@@ -51,7 +51,13 @@ def validate_quote(quote, now):
 
 def get_quote(state, symbol):
     """US06: return a tradable quote for a listed, active and recent stock."""
-    raise NotImplementedError("US06")
+    cleaned = validate_symbol(state, symbol)
+    quote = validate_quote(state.quotes[cleaned], state.now)
+    if not quote.active:
+        raise TradingError("INACTIVE_STOCK")
+    if state.now - quote.updated_at > MAX_QUOTE_AGE:
+        raise TradingError("STALE_QUOTE")
+    return quote
 
 
 def add_watchlist_symbol(state, username, symbol):
