@@ -91,7 +91,12 @@ def withdraw_cash(state, username, amount):
 
 def reserve_cash(state, username, amount):
     """US14: hold cash for a pending buy order and return what stays available."""
-    raise NotImplementedError("US14")
+    account = _active_account(state, username)
+    require_positive(amount, "INVALID_AMOUNT")
+    if amount > account.available_cash:
+        raise TradingError("INSUFFICIENT_FUNDS")
+    account.reserved_cash += amount
+    return account.available_cash
 
 
 def release_cash(state, username, amount):
