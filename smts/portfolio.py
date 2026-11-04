@@ -31,7 +31,12 @@ def reserve_shares(position, quantity):
 
 def release_shares(position, quantity):
     """US12: free held shares; return how many are now free."""
-    raise NotImplementedError("US12")
+    validate_position(position)
+    require_positive(quantity, "INVALID_QUANTITY")
+    if quantity > position.reserved:
+        raise TradingError("RELEASE_EXCEEDS_RESERVED")
+    position.reserved -= quantity
+    return position.available
 
 
 def apply_buy_fill(position, quantity, price, fee):
