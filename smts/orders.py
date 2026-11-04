@@ -45,7 +45,22 @@ def calculate_order_value(quantity, price, side):
 def check_order_eligibility(state, username, symbol, side, order_type, quantity,
                             limit_price=None):
     """US09: confirm account, market and assets allow the order; return its value."""
-    raise NotImplementedError("US09")
+    validate_order(side, order_type, quantity, limit_price)
+    account = find_account(state, username)
+    if not account.active:
+        raise TradingError("ACCOUNT_INACTIVE")
+    cleaned = validate_symbol(state, symbol)
+    if classify_market_session(*split_time(state.now)) != "OPEN":
+        raise TradingError("MARKET_CLOSED")
+    quote = get_quote(state, cleaned)
+    price = quote.price if order_type == MARKET else limit_price
+    value = calculate_order_value(quantity, price, side)
+    if side == BUY:
+        if value["total"] > account.available_cash:
+            raise TradingError("INSUFFICIENT_FUNDS")
+    elif quantity > state.find_position(account.username, cleaned).available:
+        raise TradingError("INSUFFICIENT_SHARES")
+    return value
 
 
 def _new_order(state, username, symbol, side, order_type, quantity,
