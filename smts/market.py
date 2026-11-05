@@ -62,7 +62,15 @@ def get_quote(state, symbol):
 
 def add_watchlist_symbol(state, username, symbol):
     """US16: add a listed stock to the user's watchlist once."""
-    raise NotImplementedError("US16")
+    name = find_account(state, username).username
+    cleaned = validate_symbol(state, symbol)
+    watched = state.watchlists.get(name, [])
+    if cleaned in watched:
+        raise TradingError("DUPLICATE_SYMBOL")
+    if len(watched) >= WATCHLIST_LIMIT:
+        raise TradingError("WATCHLIST_FULL")
+    state.watchlists[name] = watched + [cleaned]
+    return list(state.watchlists[name])
 
 
 def remove_watchlist_symbol(state, username, symbol):
