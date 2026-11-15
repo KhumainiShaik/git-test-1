@@ -101,7 +101,12 @@ def reserve_cash(state, username, amount):
 
 def release_cash(state, username, amount):
     """US15: free previously reserved cash and return what is now available."""
-    raise NotImplementedError("US15")
+    account = find_account(state, username)
+    require_positive(amount, "INVALID_AMOUNT")
+    if amount > account.reserved_cash:
+        raise TradingError("RELEASE_EXCEEDS_RESERVED")
+    account.reserved_cash -= amount
+    return account.available_cash
 
 
 def change_password(state, username, old_password, new_password):
