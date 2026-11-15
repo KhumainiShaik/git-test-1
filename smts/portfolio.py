@@ -41,7 +41,13 @@ def release_shares(position, quantity):
 
 def apply_buy_fill(position, quantity, price, fee):
     """US22: add bought shares and capitalise the fee into the cost basis."""
-    raise NotImplementedError("US22")
+    validate_position(position)
+    require_positive(quantity, "INVALID_QUANTITY")
+    require_positive(price, "INVALID_PRICE")
+    require_non_negative(fee, "INVALID_FEE")
+    position.quantity += quantity
+    position.cost_basis += quantity * price + fee
+    return position
 
 
 def apply_sell_fill(position, quantity, price, fee):
