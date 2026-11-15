@@ -51,7 +51,11 @@ def apply_sell_fill(position, quantity, price, fee):
 
 def calculate_realized_pnl(quantity, price, fee, cost_released):
     """US24: sale value less the fee and the cost of the shares sold."""
-    raise NotImplementedError("US24")
+    require_positive(quantity, "INVALID_QUANTITY")
+    require_positive(price, "INVALID_PRICE")
+    require_non_negative(fee, "INVALID_FEE")
+    require_non_negative(cost_released, "INVALID_COST_BASIS")
+    return quantity * price - fee - cost_released
 
 
 def calculate_market_value(quantity, price):
