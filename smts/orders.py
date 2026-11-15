@@ -119,7 +119,33 @@ def place_limit_order(state, username, symbol, side, quantity, limit_price,
 
 def execute_order(state, order_id, price):
     """US21: fill a pending order completely; change everything or nothing."""
-    raise NotImplementedError("US21")
+    order = _pending_order(state, order_id)
+    require_positive(price, "INVALID_PRICE", MAX_PRICE)
+    if order.order_type == LIMIT and not evaluate_limit_order(order, price):
+        raise TradingError("PRICE_NOT_MET")
+    draft = deepcopy(state)
+    current = draft.orders[order_id]
+    if current.order_type == LIMIT:
+        _release(draft, current)
+    value = calculate_order_value(current.quantity, price, current.side)
+    account = find_account(draft, current.username)
+    position = draft.position(current.username, current.symbol)
+    if current.side == BUY:
+        if value["total"] > account.available_cash:
+            raise TradingError("INSUFFICIENT_FUNDS")
+        apply_buy_fill(position, current.quantity, price, value["fee"])
+        amount, realized = -value["total"], 0
+    else:
+        realized = apply_sell_fill(position, current.quantity, price, value["fee"])
+        amount = value["total"]
+    account.cash += amount
+    draft.transactions.append(Transaction(
+        current.username, current.side, amount, draft.now, current.symbol,
+        current.quantity, price, value["fee"], realized))
+    current.status = EXECUTED
+    current.executed_price = price
+    state.replace_with(draft)
+    return current
 
 
 def evaluate_limit_order(order, market_price):
