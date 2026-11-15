@@ -75,7 +75,13 @@ def add_watchlist_symbol(state, username, symbol):
 
 def remove_watchlist_symbol(state, username, symbol):
     """US17: remove a stock that is on the user's watchlist."""
-    raise NotImplementedError("US17")
+    name = find_account(state, username).username
+    cleaned = normalise_symbol(symbol)
+    watched = state.watchlists.get(name, [])
+    if cleaned not in watched:
+        raise TradingError("NOT_IN_WATCHLIST")
+    state.watchlists[name] = [item for item in watched if item != cleaned]
+    return list(state.watchlists[name])
 
 
 def filter_quotes(quotes, min_price=None, max_price=None, active_only=True,
