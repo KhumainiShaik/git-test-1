@@ -52,7 +52,17 @@ def apply_buy_fill(position, quantity, price, fee):
 
 def apply_sell_fill(position, quantity, price, fee):
     """US23: remove sold shares at proportional cost; return the realised result."""
-    raise NotImplementedError("US23")
+    validate_position(position)
+    require_positive(quantity, "INVALID_QUANTITY")
+    require_positive(price, "INVALID_PRICE")
+    if quantity > position.available:
+        raise TradingError("INSUFFICIENT_SHARES")
+    released = position.cost_basis * quantity // position.quantity
+    realized = calculate_realized_pnl(quantity, price, fee, released)
+    position.quantity -= quantity
+    position.cost_basis -= released
+    position.realized_pnl += realized
+    return realized
 
 
 def calculate_realized_pnl(quantity, price, fee, cost_released):
