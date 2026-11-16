@@ -87,7 +87,18 @@ def remove_watchlist_symbol(state, username, symbol):
 def filter_quotes(quotes, min_price=None, max_price=None, active_only=True,
                   sort_by="symbol", descending=False):
     """US18: select quotes by price range and availability, then sort them."""
-    raise NotImplementedError("US18")
+    if sort_by not in SORT_KEYS:
+        raise TradingError("INVALID_SORT")
+    for bound in (min_price, max_price):
+        if bound is not None and (not is_int(bound) or bound < 0):
+            raise TradingError("INVALID_FILTER")
+    if min_price is not None and max_price is not None and min_price > max_price:
+        raise TradingError("INVALID_FILTER")
+    rows = [q for q in quotes
+            if (not active_only or q.active)
+            and (min_price is None or q.price >= min_price)
+            and (max_price is None or q.price <= max_price)]
+    return sorted(rows, key=SORT_KEYS[sort_by], reverse=descending)
 
 
 def classify_market_session(weekday, minute):
