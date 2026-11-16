@@ -108,7 +108,14 @@ def _owned_pending_order(state, username, order_id):
 
 def place_market_order(state, username, symbol, side, quantity):
     """US19: check and immediately execute an order at the current quote."""
-    raise NotImplementedError("US19")
+    check_order_eligibility(state, username, symbol, side, MARKET, quantity)
+    name = find_account(state, username).username
+    quote = get_quote(state, symbol)
+    draft = deepcopy(state)
+    order = _new_order(draft, name, quote.symbol, side, MARKET, quantity)
+    executed = execute_order(draft, order.order_id, quote.price)
+    state.replace_with(draft)
+    return executed
 
 
 def place_limit_order(state, username, symbol, side, quantity, limit_price,
