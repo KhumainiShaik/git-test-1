@@ -86,7 +86,14 @@ def deposit_cash(state, username, amount):
 
 def withdraw_cash(state, username, amount):
     """US13: remove unreserved cash and return the new balance."""
-    raise NotImplementedError("US13")
+    account = _active_account(state, username)
+    require_positive(amount, "INVALID_AMOUNT")
+    if amount > account.available_cash:
+        raise TradingError("INSUFFICIENT_FUNDS")
+    account.cash -= amount
+    state.transactions.append(
+        Transaction(account.username, "WITHDRAWAL", -amount, state.now))
+    return account.cash
 
 
 def reserve_cash(state, username, amount):
