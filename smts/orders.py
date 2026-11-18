@@ -121,7 +121,15 @@ def place_market_order(state, username, symbol, side, quantity):
 def place_limit_order(state, username, symbol, side, quantity, limit_price,
                       expires_at=None):
     """US20: record a pending limit order and reserve what it needs."""
-    raise NotImplementedError("US20")
+    value = check_order_eligibility(
+        state, username, symbol, side, LIMIT, quantity, limit_price)
+    if expires_at is not None and (not is_int(expires_at) or expires_at <= state.now):
+        raise TradingError("INVALID_EXPIRY")
+    name = find_account(state, username).username
+    order = _new_order(state, name, validate_symbol(state, symbol), side, LIMIT,
+                       quantity, limit_price, expires_at)
+    _reserve(state, order, value["total"])
+    return order
 
 
 def execute_order(state, order_id, price):
