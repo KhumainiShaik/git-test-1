@@ -103,7 +103,17 @@ def filter_quotes(quotes, min_price=None, max_price=None, active_only=True,
 
 def classify_market_session(weekday, minute):
     """US28: name the simulated session for a weekday (Monday=0) and minute."""
-    raise NotImplementedError("US28")
+    if not is_int(weekday) or not 0 <= weekday <= 6:
+        raise TradingError("INVALID_TIME")
+    if not is_int(minute) or not 0 <= minute < MINUTES_PER_DAY:
+        raise TradingError("INVALID_TIME")
+    if weekday >= 5:
+        return "WEEKEND"
+    if minute < OPEN_MINUTE:
+        return "PRE_MARKET"
+    if minute >= CLOSE_MINUTE:
+        return "POST_MARKET"
+    return "OPEN"
 
 
 def validate_price_history(history):
