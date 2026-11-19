@@ -108,7 +108,22 @@ def _check_orders(state):
 
 def validate_state(data):
     """US25: check serialised data completely and return the state it describes."""
-    raise NotImplementedError("US25")
+    _ensure(isinstance(data, dict) and data.get("format") == FORMAT, "format")
+    for name, kind in SECTIONS.items():
+        _ensure(isinstance(data.get(name), kind), name)
+    try:
+        state = from_dict(data)
+        require_non_negative(state.now, "INVALID_TIMESTAMP")
+        require_non_negative(state.next_order_id, "INVALID_ORDER_ID")
+        _check_market(state)
+        _check_orders(state)
+        _check_accounts(state)
+        _check_positions(state)
+    except TradingError as error:
+        raise TradingError("INVALID_STATE", str(error)) from error
+    except (AttributeError, KeyError, TypeError, ValueError) as error:
+        raise TradingError("INVALID_STATE", f"malformed record: {error}") from error
+    return state
 
 
 def load_state(path, factory=default_state):
