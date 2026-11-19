@@ -165,7 +165,14 @@ def execute_order(state, order_id, price):
 
 def evaluate_limit_order(order, market_price):
     """US31: buy at or below the limit, sell at or above it."""
-    raise NotImplementedError("US31")
+    if order.order_type != LIMIT:
+        raise TradingError("NOT_LIMIT_ORDER")
+    if order.status != PENDING:
+        raise TradingError("ORDER_NOT_PENDING")
+    require_positive(market_price, "INVALID_PRICE")
+    if order.side == BUY:
+        return bool(market_price <= order.limit_price)
+    return bool(market_price >= order.limit_price)
 
 
 def cancel_order(state, username, order_id):
