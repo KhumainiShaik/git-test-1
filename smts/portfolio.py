@@ -76,7 +76,9 @@ def calculate_realized_pnl(quantity, price, fee, cost_released):
 
 def calculate_market_value(quantity, price):
     """US34: value of a holding at the current price."""
-    raise NotImplementedError("US34")
+    require_non_negative(quantity, "INVALID_QUANTITY")
+    require_positive(price, "INVALID_PRICE")
+    return quantity * price
 
 
 def calculate_unrealized_pnl(position, price):
