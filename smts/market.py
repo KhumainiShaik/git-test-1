@@ -118,7 +118,22 @@ def classify_market_session(weekday, minute):
 
 def validate_price_history(history):
     """US29: require strictly increasing (time, price) pairs; return the count."""
-    raise NotImplementedError("US29")
+    if not isinstance(history, (list, tuple)):
+        raise TradingError("INVALID_HISTORY")
+    previous = -1
+    for entry in history:
+        if not isinstance(entry, (list, tuple)) or len(entry) != 2:
+            raise TradingError("INVALID_HISTORY")
+        timestamp, price = entry
+        if not is_int(timestamp) or timestamp < 0:
+            raise TradingError("INVALID_TIMESTAMP")
+        require_positive(price, "INVALID_PRICE", MAX_PRICE)
+        if timestamp == previous:
+            raise TradingError("DUPLICATE_TIMESTAMP")
+        if timestamp < previous:
+            raise TradingError("OUT_OF_ORDER")
+        previous = timestamp
+    return len(history)
 
 
 def apply_price_tick(state, symbol, price, timestamp):
