@@ -83,7 +83,11 @@ def calculate_market_value(quantity, price):
 
 def calculate_unrealized_pnl(position, price):
     """US35: market value less the remaining cost basis."""
-    raise NotImplementedError("US35")
+    validate_position(position)
+    require_positive(price, "INVALID_PRICE")
+    if position.quantity == 0:
+        return 0
+    return calculate_market_value(position.quantity, price) - position.cost_basis
 
 
 def calculate_portfolio_value(cash, positions, quotes):
