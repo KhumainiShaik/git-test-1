@@ -177,7 +177,10 @@ def evaluate_limit_order(order, market_price):
 
 def cancel_order(state, username, order_id):
     """US32: cancel the user's pending order and release its reservation."""
-    raise NotImplementedError("US32")
+    order = _owned_pending_order(state, username, order_id)
+    _release(state, order)
+    order.status = CANCELLED
+    return order
 
 
 def process_pending_orders(state):
