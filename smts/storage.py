@@ -128,7 +128,16 @@ def validate_state(data):
 
 def load_state(path, factory=default_state):
     """US26: restore a saved state; a missing file gives a fresh one."""
-    raise NotImplementedError("US26")
+    path = Path(path)
+    if not path.exists():
+        return factory()
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as error:
+        raise TradingError("STORAGE_ERROR", str(error)) from error
+    except ValueError as error:  # bad JSON or bytes that are not UTF-8
+        raise TradingError("CORRUPTED_STATE", str(error)) from error
+    return validate_state(data)
 
 
 def save_state(state, path):
