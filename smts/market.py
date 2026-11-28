@@ -138,7 +138,19 @@ def validate_price_history(history):
 
 def apply_price_tick(state, symbol, price, timestamp):
     """US30: record a newer price for an active stock."""
-    raise NotImplementedError("US30")
+    cleaned = validate_symbol(state, symbol)
+    require_positive(price, "INVALID_PRICE", MAX_PRICE)
+    if not is_int(timestamp) or timestamp > state.now:
+        raise TradingError("INVALID_TIMESTAMP")
+    quote = state.quotes[cleaned]
+    if not quote.active:
+        raise TradingError("INACTIVE_STOCK")
+    if timestamp <= quote.updated_at:
+        raise TradingError("OUTDATED_TICK")
+    quote.price = price
+    quote.updated_at = timestamp
+    state.history.setdefault(cleaned, []).append([timestamp, price])
+    return quote
 
 
 def calculate_price_change(old_price, new_price):
