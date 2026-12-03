@@ -142,4 +142,22 @@ def load_state(path, factory=default_state):
 
 def save_state(state, path):
     """US27: validate, write a temporary file, then replace the target atomically."""
-    raise NotImplementedError("US27")
+    data = to_dict(state)
+    validate_state(data)
+    path = Path(path)
+    temporary = None
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with NamedTemporaryFile("w", encoding="utf-8", dir=path.parent,
+                                suffix=".tmp", delete=False) as handle:
+            temporary = Path(handle.name)
+            json.dump(data, handle, indent=2)
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    except OSError as error:
+        raise TradingError("STORAGE_ERROR", str(error)) from error
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+    return path
