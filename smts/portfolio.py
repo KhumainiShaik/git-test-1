@@ -92,7 +92,16 @@ def calculate_unrealized_pnl(position, price):
 
 def calculate_portfolio_value(cash, positions, quotes):
     """US36: cash (reserved included once) plus the value of all holdings."""
-    raise NotImplementedError("US36")
+    require_non_negative(cash, "INVALID_AMOUNT")
+    holdings = 0
+    for symbol, position in positions.items():
+        validate_position(position)
+        if position.quantity == 0:
+            continue
+        if symbol not in quotes:
+            raise TradingError("MISSING_QUOTE")
+        holdings += calculate_market_value(position.quantity, quotes[symbol].price)
+    return {"cash": cash, "holdings": holdings, "equity": cash + holdings}
 
 
 def calculate_return(start_value, end_value, net_cash_flow):
