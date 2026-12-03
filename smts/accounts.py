@@ -118,7 +118,14 @@ def release_cash(state, username, amount):
 
 def change_password(state, username, old_password, new_password):
     """US37: replace the password after checking the existing one."""
-    raise NotImplementedError("US37")
+    account = authenticate_user(state, username, old_password)
+    if not _is_strong(new_password):
+        raise TradingError("WEAK_PASSWORD")
+    if new_password == old_password:
+        raise TradingError("PASSWORD_UNCHANGED")
+    account.salt = secrets.token_hex(16)
+    account.password_hash = _hash_password(new_password, account.salt)
+    return account
 
 
 def close_account(state, username, password):
