@@ -155,7 +155,12 @@ def apply_price_tick(state, symbol, price, timestamp):
 
 def calculate_price_change(old_price, new_price):
     """US40: change in basis points (100 = 1 %), truncated toward zero."""
-    raise NotImplementedError("US40")
+    require_positive(old_price, "INVALID_BASELINE")
+    require_positive(new_price, "INVALID_PRICE")
+    difference = new_price - old_price
+    if difference < 0:
+        return -((-difference * 10_000) // old_price)
+    return difference * 10_000 // old_price
 
 
 def calculate_sma(prices, window):
