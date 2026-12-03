@@ -185,7 +185,24 @@ def cancel_order(state, username, order_id):
 
 def process_pending_orders(state):
     """US33: expire overdue orders, then fill those the market now satisfies."""
-    raise NotImplementedError("US33")
+    executed = []
+    for order_id in sorted(state.orders):
+        order = state.orders[order_id]
+        if order.status != PENDING:
+            continue
+        if order.expires_at is not None and state.now >= order.expires_at:
+            expire_order(state, order_id, state.now)
+            continue
+        if classify_market_session(*split_time(state.now)) != "OPEN":
+            continue
+        try:
+            quote = get_quote(state, order.symbol)
+            if evaluate_limit_order(order, quote.price):
+                execute_order(state, order_id, quote.price)
+                executed.append(order_id)
+        except TradingError:
+            continue  # the order stays pending with its reservation intact
+    return executed
 
 
 def expire_order(state, order_id, now):
