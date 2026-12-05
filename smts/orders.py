@@ -207,7 +207,12 @@ def process_pending_orders(state):
 
 def expire_order(state, order_id, now):
     """US43: expire a pending order whose expiry time has arrived."""
-    raise NotImplementedError("US43")
+    order = _pending_order(state, order_id)
+    if order.expires_at is None or now < order.expires_at:
+        raise TradingError("NOT_EXPIRED")
+    _release(state, order)
+    order.status = EXPIRED
+    return order
 
 
 def amend_limit_order(state, username, order_id, quantity=None, limit_price=None):
