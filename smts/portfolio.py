@@ -110,7 +110,17 @@ def calculate_return(start_value, end_value, net_cash_flow):
     Gain is end - start - net flow. The invested base is the starting value plus
     any positive net flow. The result is truncated toward zero.
     """
-    raise NotImplementedError("US46")
+    require_non_negative(start_value, "INVALID_AMOUNT")
+    require_non_negative(end_value, "INVALID_AMOUNT")
+    if not is_int(net_cash_flow):
+        raise TradingError("INVALID_AMOUNT")
+    invested = start_value + max(net_cash_flow, 0)
+    if invested == 0:
+        raise TradingError("UNDEFINED_RETURN")
+    gain = end_value - start_value - net_cash_flow
+    if gain < 0:
+        return -((-gain * 10_000) // invested)
+    return gain * 10_000 // invested
 
 
 def calculate_asset_allocation(cash, holdings):
