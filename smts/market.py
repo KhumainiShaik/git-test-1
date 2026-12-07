@@ -165,7 +165,13 @@ def calculate_price_change(old_price, new_price):
 
 def calculate_sma(prices, window):
     """US41: mean of the last ``window`` prices, rounded half up to a penny."""
-    raise NotImplementedError("US41")
+    require_positive(window, "INVALID_WINDOW")
+    if len(prices) < window:
+        raise TradingError("INSUFFICIENT_HISTORY")
+    recent = list(prices)[len(prices) - window:]
+    for price in recent:
+        require_positive(price, "INVALID_PRICE")
+    return (2 * sum(recent) + window) // (2 * window)
 
 
 def evaluate_price_alert(condition, threshold, current_price, previous_price=None):
