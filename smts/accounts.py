@@ -130,7 +130,18 @@ def change_password(state, username, old_password, new_password):
 
 def close_account(state, username, password):
     """US38: deactivate an account that owns nothing and has no pending orders."""
-    raise NotImplementedError("US38")
+    account = authenticate_user(state, username, password)
+    name = account.username
+    if any(o.username == name and o.status == PENDING for o in state.orders.values()):
+        raise TradingError("HAS_PENDING_ORDERS")
+    if any(p.quantity > 0 for p in state.positions.get(name, {}).values()):
+        raise TradingError("HAS_SHARES")
+    if account.cash > 0 or account.reserved_cash > 0:
+        raise TradingError("HAS_FUNDS")
+    account.active = False
+    state.watchlists.pop(name, None)
+    state.alerts.pop(name, None)
+    return account
 
 
 def reconcile_cash(state, username):
