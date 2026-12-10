@@ -125,7 +125,16 @@ def calculate_return(start_value, end_value, net_cash_flow):
 
 def calculate_asset_allocation(cash, holdings):
     """US47: share of equity per stock and in cash, in basis points rounded down."""
-    raise NotImplementedError("US47")
+    require_non_negative(cash, "INVALID_AMOUNT")
+    for value in holdings.values():
+        require_non_negative(value, "INVALID_AMOUNT")
+    total = cash + sum(holdings.values())
+    if total == 0:
+        return {}
+    allocation = {symbol: value * 10_000 // total
+                  for symbol, value in sorted(holdings.items()) if value > 0}
+    allocation["CASH"] = cash * 10_000 // total
+    return allocation
 
 
 def generate_transaction_report(transactions, username, kind=None, symbol=None,
