@@ -217,7 +217,20 @@ def expire_order(state, order_id, now):
 
 def amend_limit_order(state, username, order_id, quantity=None, limit_price=None):
     """US44: change a pending order; on failure keep the order and its holds."""
-    raise NotImplementedError("US44")
+    order = _owned_pending_order(state, username, order_id)
+    new_quantity = order.quantity if quantity is None else quantity
+    new_price = order.limit_price if limit_price is None else limit_price
+    if new_quantity == order.quantity and new_price == order.limit_price:
+        raise TradingError("NOTHING_TO_CHANGE")
+    validate_order(order.side, order.order_type, new_quantity, new_price)
+    draft = deepcopy(state)
+    current = draft.orders[order_id]
+    _release(draft, current)
+    current.quantity, current.limit_price = new_quantity, new_price
+    value = calculate_order_value(new_quantity, new_price, current.side)
+    _reserve(draft, current, value["total"])
+    state.replace_with(draft)
+    return current
 
 
 def filter_orders(orders, status=None, order_type=None, start=None, end=None):
