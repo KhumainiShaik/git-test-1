@@ -146,4 +146,11 @@ def close_account(state, username, password):
 
 def reconcile_cash(state, username):
     """US39: make reserved cash agree with the pending buy orders."""
-    raise NotImplementedError("US39")
+    account = find_account(state, username)
+    expected = sum(o.reserved_cash for o in state.orders.values()
+                   if o.username == account.username and o.status == PENDING)
+    if expected > account.cash:
+        raise TradingError("INCONSISTENT_STATE")
+    difference = expected - account.reserved_cash
+    account.reserved_cash = expected
+    return difference
