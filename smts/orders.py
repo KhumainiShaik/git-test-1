@@ -235,4 +235,14 @@ def amend_limit_order(state, username, order_id, quantity=None, limit_price=None
 
 def filter_orders(orders, status=None, order_type=None, start=None, end=None):
     """US45: select orders by status, type and creation time."""
-    raise NotImplementedError("US45")
+    if status is not None and status not in STATUSES:
+        raise TradingError("INVALID_FILTER")
+    if order_type is not None and order_type not in ORDER_TYPES:
+        raise TradingError("INVALID_FILTER")
+    if start is not None and end is not None and start > end:
+        raise TradingError("INVALID_FILTER")
+    return [o for o in orders
+            if (status is None or o.status == status)
+            and (order_type is None or o.order_type == order_type)
+            and (start is None or o.created_at >= start)
+            and (end is None or o.created_at <= end)]
