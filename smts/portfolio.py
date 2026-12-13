@@ -140,4 +140,20 @@ def calculate_asset_allocation(cash, holdings):
 def generate_transaction_report(transactions, username, kind=None, symbol=None,
                                 start=None, end=None):
     """US48: one user's transactions matching the filters, with totals."""
-    raise NotImplementedError("US48")
+    if kind is not None and kind not in TRANSACTION_KINDS:
+        raise TradingError("INVALID_FILTER")
+    if start is not None and end is not None and start > end:
+        raise TradingError("INVALID_FILTER")
+    rows = [t for t in transactions
+            if t.username == username
+            and (kind is None or t.kind == kind)
+            and (symbol is None or t.symbol == symbol)
+            and (start is None or t.timestamp >= start)
+            and (end is None or t.timestamp <= end)]
+    return {
+        "rows": rows,
+        "count": len(rows),
+        "total_fees": sum(t.fee for t in rows),
+        "realized_pnl": sum(t.realized_pnl for t in rows),
+        "net_cash": sum(t.amount for t in rows),
+    }
