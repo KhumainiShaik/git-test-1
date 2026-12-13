@@ -176,4 +176,17 @@ def calculate_sma(prices, window):
 
 def evaluate_price_alert(condition, threshold, current_price, previous_price=None):
     """US42: decide whether an alert fires. Crossing alerts need a previous price."""
-    raise NotImplementedError("US42")
+    if condition not in ALERT_CONDITIONS:
+        raise TradingError("INVALID_ALERT")
+    require_positive(threshold, "INVALID_ALERT")
+    require_positive(current_price, "INVALID_PRICE")
+    if condition == "ABOVE":
+        return bool(current_price >= threshold)
+    if condition == "BELOW":
+        return bool(current_price <= threshold)
+    if previous_price is None:
+        return False
+    require_positive(previous_price, "INVALID_PRICE")
+    if condition == "CROSSES_ABOVE":
+        return bool(previous_price < threshold <= current_price)
+    return bool(current_price <= threshold < previous_price)
