@@ -1,4 +1,4 @@
-"""Member 1: registration, authentication and virtual cash.
+"""Mokshagna Reddy Inukollu: registration, authentication and virtual cash.
 
 User stories US01-US03, US13-US15 and US37-US39.
 """

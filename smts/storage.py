@@ -1,4 +1,4 @@
-"""Member 1: validating, loading and saving the JSON trading state.
+"""Mokshagna Reddy Inukollu: validating, loading and saving the JSON trading state.
 
 User stories US25-US27.
 """

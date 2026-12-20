@@ -1,4 +1,4 @@
-"""Member 3: order validation, execution and lifecycle.
+"""Bhanu Sai Salveru: order validation, execution and lifecycle.
 
 User stories US07-US09, US19-US21, US31-US33 and US43-US45.
 """

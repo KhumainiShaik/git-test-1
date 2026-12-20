@@ -6,7 +6,7 @@ requires-python = ">=3.10"
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
-testpaths = ["member1_id", "member2_id", "member3_id", "member4_id", "integration_tests"]
+testpaths = ["mri5student", "Srd269051821", "bss22student", "kirankumarlakku", "integration_tests"]
 addopts = "-p no:cacheprovider"
 
 [tool.coverage.run]

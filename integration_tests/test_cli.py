@@ -1,4 +1,4 @@
-"""Command-line interface tests (owner: Member 1). Input is scripted."""
+"""Command-line interface tests (owner: Mokshagna Reddy Inukollu). Input is scripted."""
 import random
 
 import pytest

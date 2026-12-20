@@ -1,4 +1,4 @@
-"""Member 2: quotes, watchlists, price history and analysis.
+"""Sai Ram Devarasetty: quotes, watchlists, price history and analysis.
 
 User stories US04-US06, US16-US18, US28-US30 and US40-US42.
 """

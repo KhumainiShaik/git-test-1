@@ -1,0 +1,80 @@
+"""Bhanu Sai Salveru: basis path testing (white box).
+
+Each function has at least V(G) distinct inputs, chosen to change one decision
+at a time from a baseline path. Linear independence has not been proved
+formally. V(G) figures are in docs/symbolic_execution/.
+"""
+from bss22student.test.subjects import SUBJECTS
+from testing_support.cases import table_tests
+
+NO = False
+ELIGIBLE = ("active", "ACME", "BUY", 3, 4_000, 0, True)
+TABLES = {
+    "US07": [("baseline", ("SELL", "LIMIT", 4, True, 40), "VALID"),
+             ("side decision", ("B", "LIMIT", 4, True, 40), "INVALID_SIDE"),
+             ("type decision", ("SELL", "L", 4, True, 40), "INVALID_ORDER_TYPE"),
+             ("market decision", ("SELL", "MARKET", 4, NO, 40), "VALID"),
+             ("limit-present decision", ("SELL", "MARKET", 4, True, 40), "UNEXPECTED_LIMIT_PRICE")],
+    "US08": [("baseline", (4, 2_000, "BUY"), 8_100), ("side decision", (4, 2_000, "-"), "INVALID_SIDE"),
+             ("buy decision", (4, 2_000, "SELL"), 7_900)],
+    "US09": [("baseline", ELIGIBLE, 3_100),
+             ("activity decision", ("inactive",) + ELIGIBLE[1:], "ACCOUNT_INACTIVE"),
+             ("session decision", ELIGIBLE[:6] + (NO,), "MARKET_CLOSED"),
+             ("funds decision", ("active", "ACME", "BUY", 3, 3_000, 0, True), "INSUFFICIENT_FUNDS"),
+             ("side decision", ("active", "ACME", "SELL", 3, 0, 3, True), 2_900),
+             ("shares decision", ("active", "ACME", "SELL", 3, 0, 2, True), "INSUFFICIENT_SHARES"),
+             ("account lookup", ("missing",) + ELIGIBLE[1:], "UNKNOWN_ACCOUNT")],
+    "US19": [("single path", ("BUY", 3, 4_000, 0), (900, 3))],
+    "US20": [("baseline", ("BUY", 3, 1000, 4_000, 0, None), (3_100, 0)),
+             ("future expiry", ("BUY", 3, 1000, 4_000, 0, "later"), (3_100, 0)),
+             ("expiry type decision", ("BUY", 3, 1000, 4_000, 0, "text"), "INVALID_EXPIRY"),
+             ("expiry time decision", ("BUY", 3, 1000, 4_000, 0, "past"), "INVALID_EXPIRY")],
+    "US21": [("baseline", ("PENDING", "LIMIT", "BUY", 950, 0), (500, 10)),
+             ("limit-met decision", ("PENDING", "LIMIT", "BUY", 1050, 0), "PRICE_NOT_MET"),
+             ("type decision", ("PENDING", "MARKET", "BUY", 950, 9_600), (0, 10)),
+             ("funds decision", ("PENDING", "MARKET", "BUY", 950, 9_599), "INSUFFICIENT_FUNDS"),
+             ("side decision", ("PENDING", "LIMIT", "SELL", 1050, 0), (10_400, 0)),
+             ("order lookup", ("missing", "LIMIT", "BUY", 950, 0), "UNKNOWN_ORDER")],
+    "US31": [("baseline", ("LIMIT", "PENDING", "BUY", 30, 20), True),
+             ("type decision", ("MARKET", "PENDING", "BUY", 30, 20), "NOT_LIMIT_ORDER"),
+             ("status decision", ("LIMIT", "CANCELLED", "BUY", 30, 20), "ORDER_NOT_PENDING"),
+             ("side decision", ("LIMIT", "PENDING", "SELL", 30, 20), NO)],
+    "US32": [("baseline", ("own", "BUY"), (0, 0)),
+             ("ownership decision", ("other user", "BUY"), "NOT_ORDER_OWNER")],
+    "US33": [("baseline", ("BUY", 1200, 1100, True, NO, NO), "EXECUTED"),
+             ("expiry decision", ("BUY", 1200, 1100, True, True, NO), "EXPIRED"),
+             ("session decision", ("BUY", 1200, 1100, NO, NO, NO), "PENDING"),
+             ("eligibility decision", ("BUY", 1200, 1300, True, NO, NO), "PENDING"),
+             ("exception path", ("BUY", 1200, 1100, True, NO, True), "PENDING"),
+             ("sell eligible", ("SELL", 1000, 1100, True, NO, NO), "EXECUTED"),
+             ("sell waiting", ("SELL", 1000, 900, True, NO, NO), "PENDING"),
+             ("expiry precedes session check", ("SELL", 900, 900, NO, True, NO), "EXPIRED")],
+    "US43": [("baseline", ("PENDING", "BUY", True, 500, 600), (0, 0)),
+             ("presence decision", ("PENDING", "BUY", NO, 500, 600), "NOT_EXPIRED"),
+             ("time decision", ("PENDING", "BUY", True, 700, 600), "NOT_EXPIRED")],
+    "US44": [("baseline", ("own", "BUY", True, 8, True, 900, 0), (8, 900, 7_300, 0)),
+             ("quantity default", ("own", "BUY", NO, 0, True, 900, 0), (10, 900, 9_100, 0)),
+             ("price default", ("own", "BUY", True, 8, NO, 0, 0), (8, 1000, 8_100, 0)),
+             ("unchanged decision", ("own", "BUY", NO, 0, NO, 0, 0), "NOTHING_TO_CHANGE"),
+             ("both supplied, neither differs", ("own", "BUY", True, 10, True, 1000, 0),
+              "NOTHING_TO_CHANGE")],
+    "US45": [("baseline", (None, None, NO, 0, NO, 0), (1, 2)),
+             ("status decision", ("NO", None, NO, 0, NO, 0), "INVALID_FILTER"),
+             ("type decision", (None, "NO", NO, 0, NO, 0), "INVALID_FILTER"),
+             ("range decision", (None, None, True, 9, True, 8), "INVALID_FILTER"),
+             ("status term", ("PENDING", None, NO, 0, NO, 0), (1,)),
+             ("type term", (None, "MARKET", NO, 0, NO, 0), (2,)),
+             ("start term", (None, None, True, 31, NO, 0), ()),
+             ("end term", (None, None, NO, 0, True, 9), ()),
+             ("start present, passes", (None, None, True, 0, NO, 0), (1, 2)),
+             ("end present, passes", (None, None, NO, 0, True, 40), (1, 2)),
+             ("start only excludes one", (None, None, True, 11, NO, 0), (2,)),
+             ("end only excludes one", (None, None, NO, 0, True, 29), (1,)),
+             ("both bounds ordered", (None, None, True, 0, True, 40), (1, 2)),
+             ("status and type disagree", ("CANCELLED", "LIMIT", NO, 0, NO, 0), ()),
+             ("cancelled status", ("CANCELLED", None, NO, 0, NO, 0), (2,)),
+             ("limit type", (None, "LIMIT", NO, 0, NO, 0), (1,)),
+             ("equal bounds", (None, None, True, 30, True, 30), (2,))],
+}
+
+test_case = table_tests(SUBJECTS, TABLES)

@@ -1,0 +1,67 @@
+"""Sai Ram Devarasetty: condition coverage (white box).
+
+Rows are chosen so each atomic condition evaluates both true and false.
+"""
+from Srd269051821.test.subjects import SUBJECTS
+from testing_support.cases import table_tests
+
+NO = False
+TABLES = {
+    "US04": [("not text", (3.5,), "INVALID_SYMBOL"), ("pattern fails", ("??",), "INVALID_SYMBOL"),
+             ("not in catalogue", ("XY",), "UNKNOWN_SYMBOL"), ("all pass", ("idle",), ("listed", "IDLE"))],
+    "US05": [("price not int", ("ACME", "5", True, 1), "INVALID_PRICE"),
+             ("price not positive", ("ACME", -5, True, 1), "INVALID_PRICE"),
+             ("price above maximum", ("ACME", 10_000_001, True, 1), "INVALID_PRICE"),
+             ("status not bool", ("ACME", 5, 0, 1), "INVALID_STATUS"),
+             ("time not int", ("ACME", 5, True, 1.5), "INVALID_TIMESTAMP"),
+             ("time negative", ("ACME", 5, True, -9), "INVALID_TIMESTAMP"),
+             ("time ahead", ("ACME", 5, True, 601), "FUTURE_QUOTE"),
+             ("all pass", ("ACME", 5, True, 600), "VALID")],
+    "US06": [("inactive", ("IDLE", 0), "INACTIVE_STOCK"), ("too old", ("ACME", 61), "STALE_QUOTE"),
+             ("active and fresh", ("ACME", 60), 1000)],
+    "US16": [("already watched", ("present", "ACME", "has ACME"), "DUPLICATE_SYMBOL"),
+             ("at capacity", ("present", "ACME", "full"), "WATCHLIST_FULL"),
+             ("neither", ("present", "ACME", "nineteen"),
+              tuple(f"S{n:02d}" for n in range(19)) + ("ACME",))],
+    "US17": [("not watched", ("present", "BOLT", "ACME only"), "NOT_IN_WATCHLIST"),
+             ("watched among others", ("present", "ACME", "ACME and BOLT"), ("BOLT",))],
+    "US18": [("unknown sort key", (NO, 0, NO, 0, True, "x", NO), "INVALID_SORT"),
+             ("minimum above maximum", (True, 9, True, 8, True, "symbol", NO), "INVALID_FILTER"),
+             ("minimum not int", (True, "5", NO, 0, True, "symbol", NO), "INVALID_FILTER"),
+             ("maximum negative", (NO, 0, True, -1, True, "symbol", NO), "INVALID_FILTER"),
+             ("minimum absent, maximum present", (NO, 0, True, 500, True, "symbol", NO), ("AAA",)),
+             ("minimum present, maximum absent", (True, 1, NO, 0, True, "symbol", NO), ("AAA",)),
+             ("both present and ordered", (True, 301, True, 500, NO, "symbol", NO), ()),
+             ("price above maximum", (True, 1, True, 200, NO, "symbol", NO), ("BBB",))],
+    "US28": [("day not int", ("1", 0), "INVALID_TIME"), ("day out of range", (9, 0), "INVALID_TIME"),
+             ("minute not int", (1, 0.5), "INVALID_TIME"),
+             ("minute out of range", (1, 2000), "INVALID_TIME"),
+             ("weekend", (5, 10), "WEEKEND"), ("before open", (1, 10), "PRE_MARKET"),
+             ("after close", (1, 1100), "POST_MARKET"), ("open", (1, 600), "OPEN")],
+    "US29": [("container wrong", ("not a list", 0, 0, 0, 0), "INVALID_HISTORY"),
+             ("entry not a pair type", ("scalar entry", 0, 0, 0, 0), "INVALID_HISTORY"),
+             ("entry too short", ("bad entry", 1, 1, 0, 0), "INVALID_HISTORY"),
+             ("time not int", ("two entries", 1.5, 1, 2, 1), "INVALID_TIMESTAMP"),
+             ("time negative", ("two entries", -1, 1, 2, 1), "INVALID_TIMESTAMP"),
+             ("price not int", ("two entries", 1, None, 2, 1), "INVALID_PRICE"),
+             ("equal times", ("two entries", 2, 1, 2, 1), "DUPLICATE_TIMESTAMP"),
+             ("earlier time", ("two entries", 2, 1, 0, 1), "OUT_OF_ORDER"),
+             ("all pass", ("two entries", 0, 1, 1, 1), 2)],
+    "US30": [("time not int", ("ACME", 1, 5.5), "INVALID_TIMESTAMP"),
+             ("time ahead", ("ACME", 1, 601), "INVALID_TIMESTAMP"),
+             ("suspended", ("IDLE", 1, 600), "INACTIVE_STOCK"),
+             ("not newer", ("ACME", 1, 499), "OUTDATED_TICK"), ("accepted", ("ACME", 1, 600), (1, 2))],
+    "US40": [("difference negative", (4, 1), -7500), ("difference not negative", (4, 4), 0)],
+    "US41": [("history shorter", (1, 2, 3, 4), "INSUFFICIENT_HISTORY"),
+             ("history sufficient", (1, 2, 3, 1), 3)],
+    "US42": [("unknown", ("UP", 1, 1, NO, 0), "INVALID_ALERT"),
+             ("above false", ("ABOVE", 2, 1, NO, 0), False), ("below true", ("BELOW", 2, 1, NO, 0), True),
+             ("previous absent", ("CROSSES_ABOVE", 2, 3, NO, 0), False),
+             ("up: previous not below", ("CROSSES_ABOVE", 2, 3, True, 3), False),
+             ("up: current short", ("CROSSES_ABOVE", 5, 4, True, 3), False),
+             ("up: both true", ("CROSSES_ABOVE", 5, 6, True, 3), True),
+             ("down: current above", ("CROSSES_BELOW", 5, 6, True, 9), False),
+             ("down: previous not above", ("CROSSES_BELOW", 5, 4, True, 4), False)],
+}
+
+test_case = table_tests(SUBJECTS, TABLES)

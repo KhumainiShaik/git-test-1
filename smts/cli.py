@@ -1,4 +1,4 @@
-"""Command-line interface. Owner: Member 1.
+"""Command-line interface. Owner: Mokshagna Reddy Inukollu.
 
 The interface only parses text, calls the business functions and prints results.
 Every change is applied to a copy, saved, and only then published.

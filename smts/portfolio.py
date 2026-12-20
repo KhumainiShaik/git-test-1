@@ -1,4 +1,4 @@
-"""Member 4: holdings, valuation and reporting.
+"""Kiran Reddy Lakku: holdings, valuation and reporting.
 
 User stories US10-US12, US22-US24, US34-US36 and US46-US48.
 All functions work on plain values or a single ``Position``.
