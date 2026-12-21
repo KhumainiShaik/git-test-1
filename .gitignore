@@ -1,19 +1,16 @@
 .idea/
+.vscode/
 __pycache__/
 *.py[cod]
 .coverage*
 htmlcov/
+coverage_results/
 .venv/
 venv/
-dist/
-/tmp/
 *.tmp
 *.zip
-*.bundle
-# Runtime data, created when the application first saves.
-data/trading_state.json
-trades.json
-trades.json.lock
-practice.json
-practice.json.lock
 .DS_Store
+# Saved by the application while it runs.
+data/trading_state.json
+*.json.lock
+/demo.json
